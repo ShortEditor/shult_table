@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Schulte Table</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:#fafafa;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* APP */
+.app{
+  width:1100px;
+  height:720px;
+  background:#fff;
+  border-radius:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.12);
+  display:flex;
+  overflow:hidden;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;
+  padding:28px;
+  background:linear-gradient(180deg,#f5f6f8,#eceef1);
+}
+
+.sidebar h1{
+  margin:0 0 30px;
+  letter-spacing:1px;
+}
+
+.label{
+  font-size:12px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:#666;
+  margin-bottom:10px;
+}
+
+.sizes button{
+  width:100%;
+  padding:10px;
+  margin-bottom:8px;
+  border:none;
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.sizes button:hover{
+  background:#e6ebff;
+}
+
+.stats{
+  margin-top:30px;
+}
+
+.stats div{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  font-size:15px;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.top{
+  width:420px;
+  display:flex;
+  justify-content:space-between;
+  font-size:20px;
+  margin-bottom:12px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  gap:6px;
+  background:#111;
+  padding:6px;
+  border-radius:14px;
+}
+
+.cell{
+  background:#f2f2f2;
+  border-radius:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:34px;
+  cursor:pointer;
+  transition:.15s;
+}
+
+.cell:hover{
+  background:#e3e7ff;
+  transform:scale(1.04);
+}
+
+.cell.correct{
+  background:#c9ffd6;
+  transform:scale(.95);
+}
+
+/* FOOTER */
+.hint{
+  margin-top:14px;
+  color:#666;
+}
+
+.restart{
+  margin-top:12px;
+  padding:10px 26px;
+  border:none;
+  border-radius:20px;
+  background:#111;
+  color:#fff;
+  cursor:pointer;
+}
+
+footer{
+  position:absolute;
+  bottom:18px;
+  font-size:13px;
+  color:#888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <h1>Schulte</h1>
+
+    <div class="label">Grid Size</div>
+    <div class="sizes">
+      <button onclick="setGrid(3)">3×3</button>
+      <button onclick="setGrid(4)">4×4</button>
+      <button onclick="setGrid(5)">5×5</button>
+      <button onclick="setGrid(6)">6×6</button>
+      <button onclick="setGrid(7)">7×7</button>
+      <button onclick="setGrid(8)">8×8</button>
+      <button onclick="setGrid(9)">9×9</button>
+    </div>
+
+    <div class="stats">
+      <div><span>Best Time</span><b id="bestTime">—</b></div>
+      <div><span>Games</span><b id="games">0</b></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>Next <b id="nextNum">1</b></div>
+      <div id="timer">0.00</div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <p class="hint">Click numbers in ascending order</p>
+    <button class="restart" onclick="restart()">Restart</button>
+  </main>
+</div>
+
+<footer>Designed by Short Editor</footer>
+
+<script>
+(() => {
+
+  let size = 3;
+  let next = 1;
+  let startTime = null;
+  let timer = null;
+  let best = null;
+  let games = 0;
+
+  const grid = document.getElementById("grid");
+  const timerEl = document.getElementById("timer");
+  const nextEl = document.getElementById("nextNum");
+  const bestEl = document.getElementById("bestTime");
+  const gamesEl = document.getElementById("games");
+
+  window.setGrid = function(n){
+    size = n;
+    restart();
+  }
+
+  window.restart = function(){
+    clearInterval(timer);
+    timerEl.textContent = "0.00";
+    startTime = null;
+    next = 1;
+    nextEl.textContent = 1;
+    createGrid();
+  }
+
+  function createGrid(){
+    grid.innerHTML = "";
+    grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
+
+    const cellSize = 90 - size * 2;
+    grid.style.width = grid.style.height = `${size * cellSize}px`;
+
+    const nums = Array.from({length:size*size},(_,i)=>i+1)
+      .sort(() => Math.random() - 0.5);
+
+    nums.forEach(n=>{
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = n;
+      cell.onclick = () => clickCell(cell,n);
+      grid.appendChild(cell);
+    });
+  }
+
+  function clickCell(cell,num){
+    if(num !== next) return;
+    if(next === 1) startTimer();
+    cell.classList.add("correct");
+    next++;
+    nextEl.textContent = next;
+    if(next > size*size) finish();
+  }
+
+  function startTimer(){
+    startTime = Date.now();
+    timer = setInterval(()=>{
+      timerEl.textContent =
+        ((Date.now()-startTime)/1000).toFixed(2);
+    },10);
+  }
+
+  function finish(){
+    clearInterval(timer);
+    games++;
+    gamesEl.textContent = games;
+    const t = parseFloat(timerEl.textContent);
+    if(!best || t < best){
+      best = t;
+      bestEl.textContent = best.toFixed(2) + "s";
+    }
+  }
+
+  restart();
+
+})();
+</script>
+
+</body>
+</html>
